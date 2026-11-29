@@ -1,0 +1,99 @@
+/* =========================================================
+   B2.7 — Billete del Transiberiano · Hoja de estilos (TERMINADA)
+   Estética de cartel constructivista soviético:
+   rojo, negro y papel crema; formas rectas y letra gruesa.
+   ========================================================= */
+
+.root {
+    -color-rojo: #c1272d;
+    -color-rojo-oscuro: #8e1b20;
+    -color-negro: #1a1a1a;
+    -color-papel: #f2e8cf;
+    -color-papel-oscuro: #e3d5b0;
+    -color-ocre: #d4a017;
+
+    -fx-focus-color: -color-ocre;
+    -fx-faint-focus-color: transparent;
+
+    -fx-background-color: -color-papel;
+    -fx-font-family: "Arial";
+    -fx-font-size: 13px;
+}
+
+/* Cabecera: franja roja con una cuña negra en diagonal */
+.cabecera {
+    -fx-background-color: -color-rojo, linear-gradient(to right, transparent 70%, -color-negro 70%);
+    -fx-padding: 14px 18px;
+}
+
+.titulo {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-papel;
+}
+
+#btnAyuda {
+    -fx-background-color: -color-papel;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-text-fill: -color-negro;
+    -fx-font-weight: bold;
+}
+
+.formulario {
+    -fx-padding: 20px;
+    -fx-hgap: 12px;
+    -fx-vgap: 10px;
+}
+
+.formulario .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-negro;
+}
+
+.text-field,
+.combo-box {
+    -fx-background-color: white;
+    -fx-background-radius: 0;
+    -fx-border-color: -color-negro;
+    -fx-border-width: 2px;
+}
+
+/* El control con el foco se distingue claramente */
+.text-field:focused,
+.combo-box:focused {
+    -fx-background-color: -color-papel-oscuro;
+    -fx-border-color: -color-rojo;
+}
+
+.botones {
+    -fx-padding: 0 20px 20px 20px;
+}
+
+.botones .button {
+    -fx-background-color: -color-negro;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-text-fill: -color-papel;
+    -fx-font-weight: bold;
+    -fx-padding: 8px 18px;
+}
+
+#btnComprar {
+    -fx-background-color: -color-rojo;
+}
+
+.botones .button:focused {
+    -fx-border-color: -color-ocre;
+    -fx-border-width: 3px;
+}
+
+.barra-estado {
+    -fx-background-color: -color-negro;
+    -fx-padding: 5px 18px;
+}
+
+.barra-estado .label {
+    -fx-text-fill: -color-ocre;
+    -fx-font-family: "Monospaced";
+}
