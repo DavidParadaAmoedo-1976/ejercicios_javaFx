@@ -1,60 +1,47 @@
 {
     "version": "0.2.0",
     "configurations": [
+
         {
             "type": "java",
             "name": "Main",
             "request": "launch",
             "mainClass": "ejer_2_3.Main",
-            "projectName": "Ejercicios_JavaFx_c2bdedde"
+            "vmArgs": "--module-path /opt/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml"
         },
         {
             "type": "java",
             "name": "Main",
             "request": "launch",
-            "mainClass": "ejer_2_6.Main",
-            "projectName": "Ejercicios_JavaFx_c2bdedde"
-        },
-        {
-            "type": "java",
-            "name": "Main",
-            "request": "launch",
-            "mainClass": "cajero.Main",
-            "projectName": "Ejercicios_JavaFx_c2bdedde"
-        },
-        {
-            "type": "java",
-            "name": "Main",
-            "request": "launch",
-            "mainClass": "ejer_2_7.Main",
-            "projectName": "Ejercicios_JavaFx_c2bdedde"
+            "mainClass": "ejer_2_4.Main",
+            "vmArgs": "--module-path /opt/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml"
         },
         {
             "type": "java",
             "name": "Main",
             "request": "launch",
             "mainClass": "ejer_2_5.Main",
-            "projectName": "Ejercicios_JavaFx_c2bdedde"
+            "vmArgs": "--module-path /opt/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml"
         },
         {
             "type": "java",
             "name": "Main",
             "request": "launch",
-            "mainClass": "bola.Main",
-            "projectName": "Ejercicios_JavaFx_c2bdedde"
+            "mainClass": "ejer_2_6.Main",
+            "vmArgs": "--module-path /opt/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml"
         },
         {
             "type": "java",
             "name": "Main",
             "request": "launch",
-            "mainClass": "Main",
-            "projectName": "Ejercicios_JavaFx_c2bdedde"
+            "mainClass": "ejer_2_7.Main",
+            "vmArgs": "--module-path /opt/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml"
         },
         {
             "type": "java",
-            "name": "Ejecutar JavaFX",
+            "name": "Main",
             "request": "launch",
-            "mainClass": "B2_4.Main",
+            "mainClass": "cajero.Main",
             "vmArgs": "--module-path /opt/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml"
         }
     ]

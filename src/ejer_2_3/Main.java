@@ -60,6 +60,33 @@ public class Main extends Application {
 
         // TODO T1: asigna aquí los identificadores y clases del apartado 3
 
+        titulo.setId("titulo");                         // Identifica el título para darle estilo desde CSS.
+        subtitulo.setId("subtitulo");                   // Identifica el subtítulo.
+        cabecera.setId("cabecera");                     // Identifica el contenedor de la cabecera.
+        cabecera.getStyleClass().add("cabecera");        // Añade una clase reutilizable para la cabecera.
+
+        txtTarea.setId("txt-tarea");                    // Identifica el campo para escribir una tarea.
+        btnAgregar.setId("btn-agregar");                // Identifica el botón para agregar tareas.
+        btnAgregar.getStyleClass().addAll("boton", "boton-principal"); // Aplica las clases comunes y principal.
+        barraNueva.setId("barra-nueva");                // Identifica la barra para crear tareas.
+
+        lista.setId("lista");                           // Identifica el contenedor de las tareas.
+        lista.getStyleClass().add("lista-tareas");       // Añade una clase para aplicar estilos a la lista.
+        scroll.setId("contenedor-lista");               // Identifica el panel desplazable.
+        scroll.getStyleClass().add("contenedor-lista");  // Permite aplicar el estilo ya definido en el CSS.
+
+        contador.setId("contador");                     // Identifica el contador de tareas pendientes.
+        btnMenos.setId("btn-menos");                    // Identifica el botón para reducir el tamaño de letra.
+        btnMas.setId("btn-mas");                        // Identifica el botón para aumentar el tamaño de letra.
+        btnEliminar.setId("btn-eliminar");              // Identifica el botón para eliminar tareas terminadas.
+        btnLimpiar.setId("btn-limpiar");                // Identifica el botón para vaciar la lista.
+        btnMenos.getStyleClass().add("boton");           // Aplica el estilo común de los botones.
+        btnMas.getStyleClass().add("boton");             // Aplica el estilo común de los botones.
+        btnEliminar.getStyleClass().addAll("boton", "boton-peligro"); // Marca el botón como acción peligrosa.
+        btnLimpiar.getStyleClass().addAll("boton", "boton-peligro");  // Marca el botón como acción peligrosa.
+        barraInferior.setId("barra-inferior");           // Identifica la barra inferior.
+
+        
         // ---------- Lógica (no modificar) ----------
         btnAgregar.setOnAction(e -> agregar(txtTarea));
         txtTarea.setOnAction(e -> agregar(txtTarea));
@@ -87,7 +114,9 @@ public class Main extends Application {
         stage.setTitle("B2.3 — Apollo 11");
         stage.setScene(scene);
         stage.show();
+        raiz.setId("raiz");
     }
+                                 // Identifica el contenedor principal de la ventana.
 
     /** Pide confirmación en una ventana modal antes de vaciar la lista. */
     private void vaciarLista(Stage stage) {
@@ -129,7 +158,11 @@ public class Main extends Application {
         CheckBox tarea = new CheckBox(urgente ? texto.substring(1).trim() : texto);
         tarea.setMaxWidth(Double.MAX_VALUE);
         tarea.selectedProperty().addListener((obs, antes, ahora) -> actualizar());
-        // TODO T1: añade la clase "tarea" y, si es urgente, también la clase "urgente"
+                // TODO T1: añade la clase "tarea" y, si es urgente, también la clase "urgente"
+        tarea.getStyleClass().add("tarea");              // Aplica el estilo común a todas las tareas.
+        if (urgente) {                                   // Comprueba si la tarea empieza por «!».
+            tarea.getStyleClass().add("urgente");        // Marca las tareas urgentes para diferenciarlas.
+        }
         return tarea;
     }
 

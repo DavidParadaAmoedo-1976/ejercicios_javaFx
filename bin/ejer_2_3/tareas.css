@@ -18,10 +18,31 @@
     -color-fosforo: #ffb000;           /* texto ámbar */
 
 /* TODO T2: fuente, márgenes y color del foco (apartado 4) */
+-fx-font-family: "Monospaced"; /* Usa una tipografía de aspecto técnico. */
+-fx-font-size: 13px; /* Define el tamaño inicial de letra. */
+-fx-padding: 16px; /* Separa el contenido de los bordes de la ventana. */
+-fx-background-color: -color-fondo; /* Usa el color de fondo ya definido. */
+-fx-focus-color: -color-primario; /* Colorea el borde del elemento enfocado. */
+-fx-faint-focus-color: derive(-color-primario, 85%); /* Define un halo suave para el foco. */
 }
 
 /* ---------- Selectores ---------- */
 /* TODO T3: reglas del apartado 5 */
+/* TODO T3: estilos generales de los elementos de la interfaz. */
+#cabecera { -fx-spacing: 2px; -fx-padding: 0 0 12px 0; } /* Espacia y separa la cabecera. */
+#titulo { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -color-primario; } /* Destaca el título. */
+#subtitulo { -fx-text-fill: -color-texto-suave; } /* Atenúa el subtítulo. */
+#barra-nueva { -fx-spacing: 8px; -fx-padding: 0 0 12px 0; } /* Separa el campo y el botón. */
+#txt-tarea { -fx-background-color: -color-superficie; -fx-border-color: -color-borde; -fx-padding: 8px; } /* Da estilo al campo. */
+#contenedor-lista { -fx-background-color: -color-superficie; -fx-border-color: -color-borde; } /* Enmarca la lista. */
+.lista-tareas { -fx-spacing: 8px; -fx-padding: 12px; } /* Separa y acolcha las tareas. */
+.tarea { -fx-text-fill: -color-texto; -fx-padding: 4px; } /* Da estilo a cada tarea. */
+.urgente { -fx-text-fill: -color-urgente; -fx-font-weight: bold; } /* Resalta las tareas urgentes. */
+#barra-inferior { -fx-spacing: 8px; -fx-padding: 12px 0 0 0; } /* Separa los controles inferiores. */
+#contador { -fx-text-fill: -color-texto-suave; } /* Atenúa el contador. */
+.boton { -fx-background-color: -color-primario; -fx-text-fill: white; -fx-padding: 7px 10px; } /* Estilo común de botones. */
+.boton-principal { -fx-font-weight: bold; } /* Destaca el botón Agregar. */
+.boton-peligro { -fx-background-color: -color-urgente; } /* Distingue las acciones de borrado. */
 
 /* Fondo interno de la lista (TERMINADO): el ScrollPane tiene un nodo interno «viewport» */
 .contenedor-lista > .viewport {
@@ -30,3 +51,10 @@
 
 /* ---------- Pseudo-clases ---------- */
 /* TODO T4: reglas del apartado 6 y tachado */
+/* TODO T4: pseudo-clases para interacción y tachado de tareas completadas. */
+.boton:hover { -fx-background-color: -color-primario-oscuro; } /* Oscurece el botón al pasar el ratón. */
+.boton-peligro:hover { -fx-background-color: derive(-color-urgente, -20%); } /* Oscurece el botón de borrado. */
+.text-field:focused { -fx-border-color: -color-primario; -fx-border-width: 2px; } /* Resalta el campo enfocado. */
+.tarea:hover { -fx-background-color: derive(-color-superficie, -5%); } /* Resalta la tarea bajo el ratón. */
+.tarea:selected { -fx-strikethrough: true; -fx-text-fill: -color-texto-suave; } /* Tacha y atenúa tareas completadas. */
+.urgente:selected { -fx-text-fill: -color-texto-suave; } /* Evita que una tarea completada siga destacando como urgente. */

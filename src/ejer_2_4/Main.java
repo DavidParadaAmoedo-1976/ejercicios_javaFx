@@ -1,6 +1,7 @@
 package ejer_2_4;
 
 import javafx.application.Application;
+import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -53,8 +54,30 @@ public class Main extends Application {
         scene.getStylesheets().add(getClass().getResource("bolas.css").toExternalForm());
 
         // TODO T1: crear bolas con un clic y mostrar la posición del ratón
+        zona.setOnMouseClicked(e -> {                                                       // Registra los clics que llegan a la zona.
+            if (e.getButton() == MouseButton.PRIMARY && e.getTarget() == zona) {            // Solo crea bolas con clic izquierdo en el fondo.
+                crearBola(e.getX(), e.getY());                                              // Crea una bola donde se hizo clic.
+            }
+        });                                                                                 // Termina el manejador de clics de la zona.
 
-        // TODO T4: teclas C y Supr
+        zona.setOnMouseMoved(e -> {                                                         // Actualiza la posición cuando se mueve el ratón.
+            Point2D punto = zona.sceneToLocal(e.getSceneX(), e.getSceneY());                // Convierte las coordenadas de pantalla a coordenadas de la zona.
+            lblRaton.setText("Ratón: " + (int) punto.getX() + ", " + (int) punto.getY());   // Muestra la posición como números enteros.
+        });                                                                                 // Termina el manejador de movimiento del ratón.
+
+        
+        // TODO T4: teclas C cambia todas de color y Supr borra todas
+
+        scene.setOnKeyPressed(e -> {                        // Detecta una tecla pulsada en la ventana.
+            if (e.getCode() == KeyCode.C) {                 // Comprueba si es la tecla C.
+                for (Node nodo : zona.getChildren()) {      // Recorre todas las bolas.
+                    ((Bola) nodo).colorAleatorio();         // Cambia el color de cada bola.
+                }
+            } else if (e.getCode() == KeyCode.DELETE) {     // Comprueba si es la tecla Supr.
+            borrarTodo();                                   // Elimina todas las bolas.
+            }
+        });
+
 
         actualizar();
         stage.setTitle("B2.4 — Bolas interactivas");
@@ -67,11 +90,34 @@ public class Main extends Application {
         Bola bola = new Bola(x, y);
 
         // TODO T2: clic en una bola (cambiar color o eliminar)
+        bola.setOnMouseClicked(e -> {                               // Registra los clics hechos sobre esta bola.
+            if (e.getButton() == MouseButton.PRIMARY) {             // Comprueba si el clic es izquierdo.
+                bola.colorAleatorio();;                             // Cambia el color de la bola.
+            } else if (e.getButton() == MouseButton.SECONDARY) {    // Comprueba si el clic es derecho.
+                zona.getChildren().remove(bola);                    // Elimina esta bola de la zona.
+                actualizar();                                       // Actualiza el contador después de eliminarla.
+            }                                                       // Termina la selección del botón del ratón.
+                e.consume();                                        // Evita que el clic de la bola llegue al manejador del fondo.
+        });                                                         // Termina el manejador de clics de la bola.
 
         // TODO T3: arrastrar la bola
+        
+        double[] inicioArrastre = new double[4];                                        // Guarda la posición inicial del ratón y de la bola.
+        bola.setOnMousePressed(e -> {                                                   // Registra dónde empieza el arrastre.
+            inicioArrastre[0] = e.getSceneX();                                          // Guarda la coordenada X inicial del ratón.
+            inicioArrastre[1] = e.getSceneY();                                          // Guarda la coordenada Y inicial del ratón.
+            inicioArrastre[2] = bola.getTranslateX();                                   // Guarda el desplazamiento X inicial de la bola.
+            inicioArrastre[3] = bola.getTranslateY();                                   // Guarda el desplazamiento Y inicial de la bola.
+            e.consume();                                                                // Evita que el evento interfiera con otros manejadores.
+        });                                                                             // Termina el manejador de inicio del arrastre.
+            bola.setOnMouseDragged(e -> {                                               // Registra el movimiento de la bola mientras se arrastra.
+            bola.setTranslateX(inicioArrastre[2] + e.getSceneX() - inicioArrastre[0]);  // Mueve la bola según el desplazamiento horizontal del ratón.
+            bola.setTranslateY(inicioArrastre[3] + e.getSceneY() - inicioArrastre[1]);  // Mueve la bola según el desplazamiento vertical del ratón.
+            e.consume();                                                                // Indica que el evento de arrastre ya se ha procesado.
+        });                                                                             // Termina el manejador del arrastre.
 
-        zona.getChildren().add(bola);
-        actualizar();
+            zona.getChildren().add(bola);
+            actualizar();
     }
 
     /** Elimina todas las bolas. */

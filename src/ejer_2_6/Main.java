@@ -88,6 +88,7 @@ public class Main extends Application {
     /** T1: ventana de información con la ayuda. */
     private void mostrarAyuda() {
         // TODO T1: diálogo de ayuda
+        
     }
 
     /** T2: elimina el libro seleccionado, previa confirmación. */

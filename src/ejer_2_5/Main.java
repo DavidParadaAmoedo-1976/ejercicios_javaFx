@@ -10,6 +10,7 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -58,7 +59,8 @@ public class Main extends Application {
         rbCompleta.setId("rbCompleta");
         rbDobleCero.setId("rbDobleCero");
         rbBasica.setSelected(true);
-        HBox cuotas = new HBox(14, rbBasica, rbCompleta, rbDobleCero);
+        HBox cuotas = new HBox(14,rbBasica, rbCompleta, rbDobleCero);
+        cuotas.setMinWidth(380);
 
         chkPiscina.setId("chkPiscina");
         lblTotal.setId("lblTotal");
@@ -89,12 +91,52 @@ public class Main extends Application {
         raiz.getStyleClass().add("contenido");
 
         // TODO T1: contador de caracteres del nombre (máximo 30)
+        
+        txtNombre.setTextFormatter(new TextFormatter<String>(cambio -> {    // Comprueba cada cambio del nombre.
+        if (cambio.getControlNewText().length() <= MAX_NOMBRE) {            // Comprueba que no supere 30 caracteres.
+            return cambio;                                                  // Acepta el cambio.
+        }
+        return null;                                                        // Rechaza el cambio si supera el límite.
+        }));
+
+        txtNombre.textProperty().addListener((entrada, anterior, nuevo) -> {    // Detecta cambios en el nombre.
+        lblContador.setText(nuevo.length() + "/" + MAX_NOMBRE);             // Actualiza el contador.
+        actualizarBoton();                                                  // Comprueba si se puede registrar.
+        });
+        
 
         // TODO T2: comprobar el correo mientras se escribe
 
+        txtCorreo.textProperty().addListener((entrada, anterior, nuevo) -> {
+            String correo = nuevo.trim();
+            boolean valido = correoValido(correo);
+
+            if (correo.isEmpty()) {
+                mostrarAyuda(lblCorreo,"", null);
+            } else if (valido) {
+                mostrarAyuda(lblCorreo, "Correo valido", "correcto");
+            } else {
+                mostrarAyuda(lblCorreo, "Correo no valido", "incorrecto");
+            }
+
+
+            txtCorreo.pseudoClassStateChanged(ERROR, !correo.isEmpty() && valido);
+            actualizarBoton();
+        });
+
         // TODO T3: recalcular el total al cambiar la cuota o la piscina
+        grupoCuota.selectedToggleProperty().addListener((entrada, anterior, nuevo)->{
+            calcularTotal();
+        });
+        chkPiscina.selectedProperty().addListener((entrada, anterior, nuevo)->{
+            calcularTotal();
+        });
 
         // TODO T4: Registrar solo se habilita con los datos completos
+
+        chkCondiciones.selectedProperty().addListener((entrada, anterior, nuevo)->{
+            actualizarBoton();
+        });
 
         calcularTotal();
         actualizarBoton();
@@ -108,7 +150,11 @@ public class Main extends Application {
 
     /** Habilita «Registrar» solo si el nombre no está vacío, el correo es válido y se aceptan las condiciones. */
     private void actualizarBoton() {
-        // TODO T4 (continuación, ver enunciado)
+        boolean nombreCompleto = !txtNombre.getText().trim().isEmpty();
+        boolean correoCorrecto = correoValido(txtCorreo.getText().trim());
+        boolean condicionesAceptadas = chkCondiciones.isSelected();
+
+        btnRegistrar.setDisable(!(nombreCompleto && correoCorrecto && condicionesAceptadas));
     }
 
     // =========================================================
