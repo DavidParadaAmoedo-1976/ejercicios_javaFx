@@ -136,9 +136,42 @@
 /* TODO B1.1 — INICIO: Botones y estados (apartado B1) */
 /*  Selectores que usan los tests: .button, .button:hover, .button:disabled, .boton-principal, */
 /*  .boton-menu, .importe-rapido. Solo variables de color y tamaños en em. */
+.button {
+    -fx-background-color: -color-blanco;
+    -fx-background-insets: 0;
+    -fx-background-radius: 14px;
+    -fx-border-color: -color-contorno;
+    -fx-border-width: 2px;
+    -fx-border-radius: 14px;
+    -fx-text-fill: -color-contorno;
+    -fx-font-weight: bold;
+    -fx-padding: 0.4em 1em;
+    -fx-cursor: hand;
+}
 
+.button:hover {
+    -fx-background-color: -color-amarillo;
+}
 
+.button:disabled {
+    -fx-opacity: 0.4;
+}
+
+.boton-principal {
+    -fx-background-color: -color-donut;
+}
+
+.boton-menu {
+    -fx-font-size: 1.3em;
+    -fx-alignment: center-left;
+    -fx-pref-height: 3em;
+}
+
+.importe-rapido {
+    -fx-background-color: -color-cielo;
+}
 /* TODO B1.1 — FIN */
+
 
 /* Teclas del teclado en pantalla (TERMINADO): contorno simulado con dos capas de fondo */
 .tecla {
@@ -158,7 +191,11 @@
 
 /* TODO B2.1 — INICIO: Foco visible (apartado B2) */
 /*  Selectores que usan los tests: .text-field:focused, .button:focused */
-
+.text-field:focused,
+.button:focused {
+    -fx-border-color: -color-foco;
+    -fx-border-width: 3px;
+}
 
 /* TODO B2.1 — FIN */
 

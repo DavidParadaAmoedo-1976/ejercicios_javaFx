@@ -3,6 +3,7 @@ package cajero;
 import java.util.Optional;
 
 import javafx.css.PseudoClass;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -10,7 +11,11 @@ import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
 
 /** Pantalla 3: ingresar o retirar dinero. */
 public class PantallaOperacion extends Pantalla {
@@ -67,7 +72,7 @@ public class PantallaOperacion extends Pantalla {
             });
             // TODO D2.2 — INICIO: Los importes rápidos no reciben el foco (apartado D2)
             //   Se comprueba: los botones con clase "importe-rapido" (ids rapido20 … rapido500) no reciben el foco.
-
+            b.setFocusTraversable(false);
 
             // TODO D2.2 — FIN
             rapidos[i] = b;
@@ -79,14 +84,36 @@ public class PantallaOperacion extends Pantalla {
         //   - contenedor de los importes rápidos: id "importesRapidos"
         //   - ya creados: lblImporte (id "lblImporte") y txtImporte en la misma fila; btnCancelar y btnAceptar
         //   Obligatorio: comentario // LAYOUT: con la justificación.
-        Pane contenido = new Pane(terminal, lblImporte, txtImporte, btnCancelar, btnAceptar, teclado);
-        contenido.getChildren().addAll(rapidos);
-        setCenter(contenido);
+        
         // TODO A4.1 — FIN
+        HBox filaImporte = new HBox(8, lblImporte, txtImporte);
+        filaImporte.setAlignment(Pos.CENTER_LEFT);
+
+        FlowPane importesRapidos = new FlowPane();
+        importesRapidos.setId("importesRapidos");
+        importesRapidos.setHgap(8);
+        importesRapidos.getChildren().addAll(rapidos);
+
+        HBox botones = new HBox(24, btnCancelar, btnAceptar);
+        botones.setAlignment(Pos.CENTER_RIGHT);
+
+        VBox formulario = new VBox(12, terminal, filaImporte, importesRapidos, botones);
+        formulario.setId("formulario");
+        formulario.getStyleClass().add("formulario");
+        formulario.setMaxHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+
+        VBox.setMargin(botones, new Insets(12, 0, 0, 0));
+
+        HBox contenido = new HBox(30, formulario, teclado);
+        contenido.setFillHeight(false);
+        contenido.setAlignment(Pos.CENTER);
+        setCenter(contenido);
 
         // TODO C3.1 — INICIO: Importe marcado como erróneo mientras se escribe (apartado C3)
         //   Nombres que usan los tests: pseudo-clase "error" (constante ERROR) en txtImporte; usa validar(texto).
-
+        txtImporte.textProperty().addListener((entrada, antes, ahora) ->
+        txtImporte.pseudoClassStateChanged(ERROR,
+                !ahora.isEmpty() && validar(ahora) != null));
 
         // TODO C3.1 — FIN
     }
@@ -126,15 +153,32 @@ public class PantallaOperacion extends Pantalla {
         //   Textos que usan los tests: avisos con las cabeceras "Importe" (advertencia) y "¡D'oh!" (error);
         //   confirmación con confirmarRetirada(cantidad) solo si se retiran más de LIMITE_CONFIRMACION;
         //   recibo con app.mostrarRecibo(...) y vuelta al menú con app.mostrarMenu().
-        // Provisional: hace la operación sin avisos ni recibo
-        if (error == null) {
-            if (ingreso) {
-                banco.ingresar(cantidad);
-            } else {
-                banco.retirar(cantidad);
-            }
-            app.mostrarMenu();
+
+        if (error != null) {
+            boolean fondosInsuficientes = error.equals("Fondos insuficientes.");
+            app.alerta(
+                    fondosInsuficientes ? Alert.AlertType.ERROR : Alert.AlertType.WARNING,
+                    fondosInsuficientes ? "¡D'oh!" : "Importe",
+                    error);
+            volverAlImporte();
+            return;
         }
+
+        if (!ingreso && cantidad > LIMITE_CONFIRMACION
+                && !confirmarRetirada(cantidad)) {
+            volverAlImporte();
+            return;
+        }
+
+        if (ingreso) {
+            banco.ingresar(cantidad);
+        } else {
+            banco.retirar(cantidad);
+        }
+
+        app.mostrarRecibo(ingreso ? "Ingreso" : "Retirada",
+                cantidad, banco.getSaldoActual());
+        app.mostrarMenu();
         // TODO E2.1 — FIN
     }
 
@@ -143,7 +187,25 @@ public class PantallaOperacion extends Pantalla {
         // TODO E2.2 — INICIO: Confirmación de una retirada elevada (apartado E2)
         //   Botones que usan los tests: "Retirar <importe>" (el de aceptar) y "Cambiar importe" (el de cancelar).
         //   Devuelve true solo si se elige retirar.
-        return true;   // provisional
+        ButtonType retirar = new ButtonType(
+                "Retirar " + Main.euros(cantidad), ButtonBar.ButtonData.OK_DONE);
+        ButtonType cambiar = new ButtonType(
+                "Cambiar importe", ButtonBar.ButtonData.CANCEL_CLOSE);
+
+        Alert alerta = app.crearAlerta(
+                Alert.AlertType.CONFIRMATION,
+                "Confirmar retirada",
+                "¿Desea retirar " + Main.euros(cantidad) + " ?");
+        alerta.getButtonTypes().setAll(retirar, cambiar);
+
+        Button botonRetirar = (Button) alerta.getDialogPane().lookupButton(retirar);
+        botonRetirar.setDefaultButton(true);
+
+        Button botonCambiar = (Button) alerta.getDialogPane().lookupButton(cambiar);
+        botonCambiar.setCancelButton(true);
+
+        Optional<ButtonType> resultado = alerta.showAndWait();
+        return resultado.isPresent() && resultado.get() == retirar;
         // TODO E2.2 — FIN
     }
 
@@ -151,7 +213,8 @@ public class PantallaOperacion extends Pantalla {
     private void volverAlImporte() {
         // TODO D2.3 — INICIO: Devolver el foco al importe tras un aviso (apartado D2)
         //   Se comprueba: foco en txtImporte con todo su texto seleccionado.
-
+        txtImporte.requestFocus();
+        txtImporte.selectAll();
 
         // TODO D2.3 — FIN
     }
@@ -160,7 +223,7 @@ public class PantallaOperacion extends Pantalla {
     public void enfocar() {
         // TODO D1.5 — INICIO: Foco inicial de la operación (apartado D1)
         //   Se comprueba: foco en txtImporte.
-
+        txtImporte.requestFocus();
 
         // TODO D1.5 — FIN
     }

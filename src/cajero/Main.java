@@ -24,6 +24,7 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -46,10 +47,13 @@ public class Main extends Application {
     //   - hijos del marco: cabecera (id "cabecera"), barraEstado (id "barraEstado")
     //     y la pantalla actual (clase "pantalla")
     //   - método mostrar(Pantalla p): deja la pantalla recibida como única pantalla del marco
-    private final Pane marco = new Pane();
+
+
+
+    private final BorderPane marco = new BorderPane();
     // TODO A1.1 — FIN
     private final Label lblFoco = new Label("Foco: —");
-    private final PauseTransition temporizador = new PauseTransition(Duration.seconds(30));
+    private final PauseTransition temporizador = new PauseTransition(Duration.seconds(3000));
     private Stage ventana;
     private Scene scene;
     private int tamanoLetra = 14;
@@ -85,7 +89,9 @@ public class Main extends Application {
 
         // TODO A1.2 — INICIO: Colocar la cabecera y la barra de estado (apartado A1)
         //   Se comprueba: cabecera (id "cabecera") arriba y barraEstado (id "barraEstado") abajo, a todo el ancho.
-        marco.getChildren().addAll(cabecera, barraEstado);
+
+        marco.setTop(cabecera);
+        marco.setBottom(barraEstado); 
         // TODO A1.2 — FIN
 
         scene = new Scene(marco);
@@ -95,7 +101,9 @@ public class Main extends Application {
         //   Nombres que usan los tests:
         //   - etiqueta lblFoco (id "lblFoco"): texto "Foco: <id> (<Tipo>)", generado con describir(nodo)
         //   - foco inicial con el método enfocar() de cada pantalla (TODO D1.2 a D1.5)
-
+        scene.focusOwnerProperty().addListener((entrada, anterior, nuevo) ->
+        lblFoco.setText(describir(nuevo)));
+        lblFoco.setText(describir(scene.getFocusOwner()));
 
         // TODO D1.1 — FIN
 
@@ -114,7 +122,7 @@ public class Main extends Application {
 
         // TODO D3.1 — INICIO: Atajo F1 para la ayuda (apartado D3)
         //   Se comprueba: F1, con el foco en cualquier control y en cualquier pantalla, llama a mostrarAyuda().
-
+        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.F1), () -> mostrarAyuda());
 
         // TODO D3.1 — FIN
 
@@ -147,8 +155,15 @@ public class Main extends Application {
         //   Se comprueba sobre la ventana principal (stage):
         //   - getWidth() y getHeight() = 2/3 del ancho y del alto del área útil de la pantalla principal
         //   - getX() y getY(): ventana centrada en esa área (tolerancia de 2 px)
-        stage.setWidth(760);    // provisional
-        stage.setHeight(600);
+        Rectangle2D area = Screen.getPrimary().getVisualBounds();
+        double ancho = area.getWidth() * 2 / 3;
+        double alto = area.getHeight() * 2 / 3;
+
+        stage.setWidth(ancho);
+        stage.setHeight(alto);
+        stage.setX(area.getMinX() + (area.getWidth() - ancho) / 2);
+        stage.setY(area.getMinY() + (area.getHeight() - alto) / 2);
+  
         // TODO A5.1 — FIN
         stage.show();
         mostrar(new PantallaLogin(this, banco));
@@ -162,13 +177,13 @@ public class Main extends Application {
     public void mostrar(Pantalla p) {
         // TODO A1.3 — INICIO: Colocar la pantalla recibida en la zona central (apartado A1)
         //   Se comprueba: la pantalla recibida (clase "pantalla") es la única pantalla del marco y ocupa el centro.
-        marco.getChildren().removeIf(n -> n instanceof Pantalla);
-        marco.getChildren().add(p);
+        marco.setCenter(p);
+
         // TODO A1.3 — FIN
 
         // TODO D1.2 — INICIO: Foco inicial al mostrar una pantalla (apartado D1)
         //   Se comprueba: tras mostrar una pantalla, el foco queda en el control que indica su método enfocar().
-
+        Platform.runLater(() -> p.enfocar());
 
         // TODO D1.2 — FIN
         actualizarInspector();
@@ -220,7 +235,44 @@ public class Main extends Application {
         //   - contenido con id "recibo" y botón con id "btnCerrarRecibo" (ya creados)
         //   - nunca hay más de una ventana visible con el título "Recibo"
 
+        if (recibo != null) {
+            recibo.close();
+        }
 
+        Stage nueva = new Stage();
+        recibo = nueva;
+        nueva.setTitle("Recibo");
+        nueva.initOwner(ventana);
+        nueva.initModality(Modality.NONE);
+
+        Scene escenaRecibo = new Scene(contenido);
+        escenaRecibo.getStylesheets().addAll(scene.getStylesheets());
+
+        KeyCodeCombination escape = new KeyCodeCombination(KeyCode.ESCAPE);
+        Runnable cerrar = () -> {
+            if (nueva.isShowing()) {
+                nueva.close();
+            }
+        };
+        escenaRecibo.getAccelerators().put(escape, cerrar);
+        scene.getAccelerators().put(escape, cerrar);
+
+        btnCerrar.setOnAction(e -> nueva.close());
+        nueva.setOnHidden(e -> {
+            scene.getAccelerators().remove(escape);
+            if (recibo == nueva) {
+                recibo = null;
+            }
+            ventana.toFront();
+            ventana.requestFocus();
+        });
+
+        nueva.setScene(escenaRecibo);
+        nueva.setWidth(300);
+        nueva.setHeight(260);
+        nueva.show();
+
+        Platform.runLater(ventana::requestFocus);
         // TODO E3.1 — FIN
     }
 

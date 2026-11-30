@@ -2,6 +2,7 @@ package cajero;
 
 import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
 
 /**
@@ -16,7 +17,7 @@ import javafx.scene.layout.Pane;
 //   Nombres que usan los tests: TecladoNumerico (id "teclado", clase "teclado");
 //   teclas con clase "tecla" e ids tecla0 … tecla9, teclaComa y teclaBorrar,
 //   en 4 filas x 3 columnas con el orden de TECLAS. Obligatorio: comentario // LAYOUT:.
-public class TecladoNumerico extends Pane {
+public class TecladoNumerico extends GridPane {
 // TODO A2.1 — FIN
 
     private static final String[] TECLAS = { "1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "←" };
@@ -37,13 +38,15 @@ public class TecladoNumerico extends Pane {
             }
             // TODO D2.1 — INICIO: Las teclas no reciben el foco (apartado D2)
             //   Se comprueba: las teclas (clase "tecla") no reciben el foco.
-
+            tecla.setFocusTraversable(false);
 
             // TODO D2.1 — FIN
 
             // TODO A2.2 — INICIO: Colocar cada tecla en su fila y columna (apartado A2)
             //   Se comprueba: cada tecla en su fila y columna, según el dibujo de arriba.
-            getChildren().add(tecla);
+            int columna = i % 3;
+            int fila = i / 3;
+            add(tecla, columna, fila);
             // TODO A2.2 — FIN
         }
     }
